@@ -1,7 +1,7 @@
 local cj = function()
   local npairs = require "nvim-autopairs"
   if YcVim.cmp.visible() then
-    YcVim.cmp.hide()
+    vim.schedule(YcVim.cmp.hide)
   end
   return npairs.autopairs_cr()
 end

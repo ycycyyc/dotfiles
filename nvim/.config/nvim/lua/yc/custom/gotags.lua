@@ -26,30 +26,24 @@ local function run(op, ty)
   local file = vim.api.nvim_buf_get_name(0)
   local type, range = analyze()
 
-  local args = {}
-  table.insert(args, "-file")
-  table.insert(args, file)
-  table.insert(args, type)
-  table.insert(args, range)
-  table.insert(args, op)
-  table.insert(args, ty)
-
-  local errors = {}
-  local Job = require "plenary.job"
-  local job = Job:new {
-    command = "gomodifytags",
-    args = args,
-    on_stderr = function(_, data)
-      table.insert(errors, data)
-    end,
-  }
-
-  local output = job:sync()
-  if job.code ~= 0 then
-    vim.schedule(function()
-      error(string.format("[gomodifytags] %s", errors[1] or "Failed to format due to errors"))
-    end)
+  local cmd = { "gomodifytags", "-file", file, type, range, op, ty }
+  local ok, obj = pcall(function()
+    return vim.system(cmd, { text = true }):wait()
+  end)
+  if not ok then
+    vim.notify("[gomodifytags] " .. tostring(obj), vim.log.levels.ERROR)
     return
+  end
+
+  if obj.code ~= 0 then
+    local err = vim.trim(obj.stderr or "")
+    vim.notify("[gomodifytags] " .. (err ~= "" and err or "Failed to format due to errors"), vim.log.levels.ERROR)
+    return
+  end
+
+  local output = vim.split(obj.stdout or "", "\n")
+  if output[#output] == "" then
+    table.remove(output)
   end
 
   vim.api.nvim_buf_set_lines(0, 0, -1, false, output)

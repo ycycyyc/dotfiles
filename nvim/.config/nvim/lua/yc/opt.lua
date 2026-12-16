@@ -2,7 +2,7 @@ vim.opt.encoding = "UTF-8"
 vim.opt.cmdheight = 1
 
 vim.opt.nu = true
-vim.opt.rnu = true
+-- vim.opt.rnu = true
 
 vim.opt.colorcolumn = "100"
 vim.opt.mouse = ""

@@ -3,7 +3,7 @@ local git = {}
 
 ---@param commit string?
 git.commit_diff = function(commit)
-  vim.notify("not support commit diff:" .. commit or "")
+  vim.notify("not support commit diff:" .. (commit or ""))
 end
 
 ---@param file string
@@ -11,106 +11,73 @@ git.file_diff = function(file)
   vim.notify("not support file diff:" .. file)
 end
 
----@param args string[]
----@param on_ok function
----@param on_err function | nil
-local git_async = function(args, on_ok, on_err)
-  local job = require "plenary.job"
-  job
-    :new({
-      command = "git",
-      args = args,
-      on_exit = function(j, exit_code)
-        if exit_code ~= 0 then
-          on_err = on_err or function() end
-          on_err()
-          return
-        end
-        on_ok(j:result())
-      end,
-    })
-    :start()
+---@param stdout string?
+---@return string[]
+local to_lines = function(stdout)
+  local lines = vim.split(stdout or "", "\n")
+  if lines[#lines] == "" then
+    table.remove(lines)
+  end
+  return lines
 end
 
 ---@param args string[]
----@param on_ok function
----@param on_err function | nil
-local git_sync = function(args, on_ok, on_err)
-  local job = require "plenary.job"
-  local jn = job:new {
-    command = "git",
-    args = args,
-    on_exit = function(j, exit_code)
-      if exit_code ~= 0 then
-        on_err = on_err or function() end
-        on_err()
+---@param on_ok fun(lines: string[])
+---@param on_err fun()?
+local git_async = function(args, on_ok, on_err)
+  vim.system({ "git", unpack(args) }, { text = true }, function(obj)
+    vim.schedule(function()
+      if obj.code ~= 0 then
+        if on_err then
+          on_err()
+        end
         return
       end
-      on_ok(j:result())
-    end,
-  }
-  jn:sync()
+      on_ok(to_lines(obj.stdout))
+    end)
+  end)
 end
 
----@param on_ok function
----@param on_err function | nil
-git.head_async = function(on_ok, on_err)
-  local args = {}
-  table.insert(args, "rev-parse")
-  table.insert(args, "--abbrev-ref")
-  table.insert(args, "HEAD")
+---@param args string[]
+---@return string[]?
+local git_sync = function(args)
+  local obj = vim.system({ "git", unpack(args) }, { text = true }):wait()
+  if obj.code ~= 0 then
+    return nil
+  end
+  return to_lines(obj.stdout)
+end
 
-  git_async(args, function(res)
-    local head = table.concat(res, "\n")
-    on_ok(head)
+---@param on_ok fun(head: string)
+---@param on_err fun()?
+git.head_async = function(on_ok, on_err)
+  git_async({ "rev-parse", "--abbrev-ref", "HEAD" }, function(res)
+    on_ok(table.concat(res, "\n"))
   end, on_err)
 end
 
 ---@return string
 git.head = function()
-  local args = {}
-  table.insert(args, "rev-parse")
-  table.insert(args, "--abbrev-ref")
-  table.insert(args, "HEAD")
-
-  local res = ""
-  git_sync(args, function(r)
-    if #r > 0 then
-      res = r[1]
-    end
-  end)
-  return res
+  local res = git_sync { "rev-parse", "--abbrev-ref", "HEAD" }
+  return res and res[1] or ""
 end
 
----@param on_ok function
----@param on_err function|nil
+---@param on_ok fun(gitpath: string)
+---@param on_err fun()?
 git.path_async = function(on_ok, on_err)
-  local args = {}
-  table.insert(args, "rev-parse")
-  table.insert(args, "--git-dir")
-
-  git_async(args, function(res)
-    local gitpath = table.concat(res, "\n")
-    on_ok(gitpath)
+  git_async({ "rev-parse", "--git-dir" }, function(res)
+    on_ok(table.concat(res, "\n"))
   end, on_err)
 end
 
 git.add_file = function()
-  local args = {}
   local file = vim.fn.expand "%:p"
-  table.insert(args, "add")
-  table.insert(args, "--")
-  table.insert(args, file)
 
-  git_async(args, function()
-    vim.notify("add file" .. file .. " success")
-    vim.schedule(function()
-      vim.cmd "silent write" -- 写文件触发neogit状态的更新
-    end)
+  git_async({ "add", "--", file }, function()
+    vim.notify("add file " .. file .. " success")
+    vim.cmd "silent write" -- 写文件触发neogit状态的更新
   end, function()
-    vim.schedule(function()
-      vim.notify("add file" .. file .. " failed")
-    end)
+    vim.notify("add file " .. file .. " failed", vim.log.levels.ERROR)
   end)
 end
 
