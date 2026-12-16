@@ -24,16 +24,6 @@ local plugin = {
   },
 }
 
-YcVim.cmp.snippet.try_stop = function()
-  if
-    require("luasnip").session.current_nodes[vim.api.nvim_get_current_buf()]
-    and not require("luasnip").session.jump_active
-  then
-    local ls = require "luasnip"
-    ls.unlink_current()
-  end
-end
-
 plugin.opts = {
   keymap = {
     ["<cr>"] = { "select_and_accept", "fallback" },
@@ -53,6 +43,8 @@ plugin.opts = {
   snippets = { preset = "luasnip" },
   completion = {
     menu = {
+      -- redrawing the menu on every keystroke is ~2.7KB of terminal output per char over ssh
+      auto_show_delay_ms = 150,
       border = "none",
       draw = {
         columns = { { "label", "label_description", gap = 2 }, { "kind_icon", "kind", gap = 2 } },
@@ -63,7 +55,7 @@ plugin.opts = {
 
 if 1 == vim.fn.executable "cargo" then
   plugin.build = function()
-    require('blink.cmp').build():pwait()
+    require("blink.cmp").build():pwait()
   end
   plugin.opts.fuzzy = { implementation = "rust" }
 else

@@ -6,10 +6,8 @@
 ---@field keys YcVim.keys
 ---@field rg YcVim.rg
 ---@field colors YcVim.colors
----@field lazy YcVim.lazy
 ---@field cmp YcVim.cmp
 ---@field setup YcVim.Setup.SetUpFunc
----@field env_hash number
 YcVim = {}
 
 setmetatable(YcVim, {
@@ -19,7 +17,3 @@ setmetatable(YcVim, {
     return rawget(t, k)
   end,
 })
-
-
----@type number
-YcVim.env_hash = YcVim.util.calculateHash(vim.inspect(YcVim.env))

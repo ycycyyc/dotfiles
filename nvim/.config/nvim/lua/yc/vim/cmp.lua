@@ -4,51 +4,19 @@ local cmp = {}
 cmp.visible = function()
   ---@module 'blink.cmp'
   local blink = package.loaded["blink.cmp"]
-  if blink then
-    return blink.is_visible()
-  end
-
-  ---@module 'cmp'
-  local nvim_cmp = package.loaded["cmp"]
-  if nvim_cmp then
-    return nvim_cmp.core.view:visible()
-  end
-
-  return false
+  return blink ~= nil and blink.is_visible()
 end
 
 cmp.hide = function()
   ---@module 'blink.cmp'
   local blink = package.loaded["blink.cmp"]
   if blink then
-    require("blink.cmp").hide()
-    return
-  end
-
-  ---@module 'cmp'
-  local nvim_cmp = package.loaded["cmp"]
-  if nvim_cmp then
-    if nvim_cmp.visible() then
-      nvim_cmp.abort()
-    end
-    return
+    blink.hide()
   end
 end
 
 cmp.show = function()
-  ---@module 'blink.cmp'
-  local blink = package.loaded["blink.cmp"]
-  if blink then
-    require("blink.cmp").show()
-    return
-  end
-
-  ---@module 'cmp'
-  local nvim_cmp = package.loaded["cmp"]
-  if nvim_cmp then
-    nvim_cmp.complete()
-    return
-  end
+  require("blink.cmp").show()
 end
 
 cmp.toggle = function()
@@ -60,5 +28,16 @@ cmp.toggle = function()
 end
 
 cmp.snippet = {}
+
+cmp.snippet.try_stop = function()
+  ---@module 'luasnip'
+  local ls = package.loaded["luasnip"]
+  if not ls then
+    return
+  end
+  if ls.session.current_nodes[vim.api.nvim_get_current_buf()] and not ls.session.jump_active then
+    ls.unlink_current()
+  end
+end
 
 return cmp

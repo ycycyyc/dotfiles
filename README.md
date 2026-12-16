@@ -16,7 +16,7 @@ uninstall module: stow -D {module_name}
 4. 环境配置
 在 .zshrc 中添加下一行
 ```
-source ~/dotfiles/persional/.persionalrc
+source ~/dotfiles/personal/.personalrc
 ```
 
 ## nvim配置
@@ -48,7 +48,7 @@ build type: Release
 1. clangd (needed)
 
 ## install gopls
-1. go install golang.org/x/tools/gopls@v0.14.3
+1. go install golang.org/x/tools/gopls@latest
 
 ## neovim env
 1. export NVIM_JSON_CONF='{}'

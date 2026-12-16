@@ -1,22 +1,22 @@
----@type YcVim.SetupOpt
-local setup = {}
-
-setup.initfuncs = {
-  {
-    "oil",
-    function()
-      vim.b.completion = false
-      YcVim.keys.buf_map("n", "q", function()
-        require("oil").close()
-      end)
-    end,
-  },
-}
-
-YcVim.setup(setup)
+local init = function()
+  YcVim.setup {
+    initfuncs = {
+      {
+        "oil",
+        function()
+          vim.b.completion = false
+          YcVim.keys.buf_map("n", "q", function()
+            require("oil").close()
+          end)
+        end,
+      },
+    },
+  }
+end
 
 return {
   "stevearc/oil.nvim",
+  init = init,
   keys = {
     {
       YcVim.keys.toggle_dir,

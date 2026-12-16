@@ -1,5 +1,0 @@
-require "yc.custom.theme"
-require "yc.custom.line"
-require "yc.custom.gotags"
-require "yc.custom.cmds"
-require "yc.custom.autocmds"

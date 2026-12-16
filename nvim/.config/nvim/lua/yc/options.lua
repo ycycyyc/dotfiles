@@ -9,14 +9,15 @@ vim.opt.mouse = ""
 vim.opt.ignorecase = true -- 大小写忽略
 vim.opt.smartcase = true
 
-vim.opt.updatetime = 300 -- ? what
+vim.opt.updatetime = 300 -- CursorHold 触发延迟
+vim.opt.timeoutlen = 300 -- 插入模式 jk 映射: 输入 j 后最多等待的时间
 vim.opt.wildignorecase = true
 vim.opt.hidden = true
 
 vim.opt.autoindent = true
 vim.opt.smartindent = true
 
-vim.opt.shortmess = vim.opt.shortmess + "c" + "s" -- 简写
+vim.opt.shortmess:append("c", "s") -- 简写
 vim.opt.scrolloff = 1 -- 滚动时， 底部留俩行
 
 vim.opt.tabstop = 4

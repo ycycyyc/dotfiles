@@ -71,7 +71,7 @@ local keys = {
 }
 
 keys.buf_map = function(mode, key, action)
-  vim.keymap.set(mode, key, action, { noremap = true, buffer = true, silent = true })
+  vim.keymap.set(mode, key, action, { noremap = true, buf = 0, silent = true })
 end
 
 return keys

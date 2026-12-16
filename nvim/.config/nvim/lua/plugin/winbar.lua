@@ -45,16 +45,23 @@ local opts = {
 }
 
 local config = function()
+  local group = vim.api.nvim_create_augroup("barbecue.updater", {})
   vim.api.nvim_create_autocmd({
-    YcVim.util.since_nvim(0, 9) and "WinResized" or "WinScrolled",
+    "WinResized",
     "BufWinEnter",
     "CursorHold",
     "InsertLeave",
-
-    -- include this if you have set `show_modified` to `true`
-    "BufModifiedSet",
   }, {
-    group = vim.api.nvim_create_augroup("barbecue.updater", {}),
+    group = group,
+    callback = function()
+      require("barbecue.ui").update()
+    end,
+  })
+
+  -- include this if you have set `show_modified` to `true`
+  vim.api.nvim_create_autocmd("OptionSet", {
+    group = group,
+    pattern = "modified",
     callback = function()
       require("barbecue.ui").update()
     end,

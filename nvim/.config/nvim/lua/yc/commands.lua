@@ -13,7 +13,7 @@ setup.initfuncs = {
     "gitsigns-blame",
     function()
       YcVim.keys.buf_map("n", "q", function()
-        vim.cmd("q")
+        vim.cmd "q"
         vim.opt.termguicolors = false
       end)
     end,
@@ -45,14 +45,6 @@ setup.user_cmds = {
       vim.notify("copy path: " .. path, vim.log.levels.INFO)
       vim.fn.setreg("0", path)
       vim.fn.setreg('"', path)
-    end,
-    {},
-  },
-
-  {
-    "ShowEnvHash",
-    function()
-      vim.notify(vim.inspect(YcVim.env_hash))
     end,
     {},
   },

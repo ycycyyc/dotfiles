@@ -108,60 +108,30 @@ local theme = {
   -- lsp
   LspDiagnosticsVirtualTextError = { myfg = colors.red },
   LspDiagnosticsVirtualTextWarning = { myfg = colors.yellow },
-  LspProgress = { myfg = colors.yellow, cterm = { bold = true } },
   LspInlayHint = { myfg = colors.shadow_blue, mybg = colors.backgroud },
 
   -- statusline
   StatusLine = { myfg = colors.cursor_grey1, mybg = colors.white },
   StatusLineNC = { myfg = colors.cursor_grey1, mybg = colors.cursor_grey1 },
   StatusLineNormal = { myfg = colors.white, mybg = colors.cursor_grey2 },
-  StatusLineFunction = { myfg = colors.blue, mybg = colors.cursor_grey2, cterm = { bold = true } },
-  StatusLineError = { myfg = colors.red, mybg = colors.cursor_grey2, cterm = { bold = true } },
-  StatusLineWarnning = { myfg = colors.yellow, mybg = colors.cursor_grey2, cterm = { bold = true } },
-  StatusLineCurFile = { myfg = colors.cmdline, mybg = colors.green, cterm = { bold = true } },
-  StatusLineBufListNormal = { myfg = colors.white, mybg = colors.cursor_grey4, cterm = { bold = true } },
-  StatusLineGitSigns = { myfg = colors.white, mybg = colors.cursor_grey5, cterm = { bold = true } },
-  StatusLineGitInfos = { myfg = colors.white, mybg = colors.cursor_grey5, cterm = { bold = true } },
-  StatusLineTotalLine = { myfg = colors.white, mybg = colors.cursor_grey5, cterm = { bold = true } },
-  StatusLineOff = { myfg = colors.white, mybg = colors.cursor_grey5, cterm = { bold = true } },
+  StatusLineBufferCurrent = { myfg = colors.cmdline, mybg = colors.green, cterm = { bold = true } },
+  StatusLineBuffer = { myfg = colors.white, mybg = colors.cursor_grey4, cterm = { bold = true } },
+  StatusLineGitDiff = { myfg = colors.white, mybg = colors.cursor_grey5, cterm = { bold = true } },
+  StatusLinePosition = { myfg = colors.white, mybg = colors.cursor_grey5, cterm = { bold = true } },
   StatusLineWinnr = { myfg = colors.black, mybg = colors.yellow, cterm = { bold = true } },
-  StatusLineGitHead = { myfg = colors.white, mybg = colors.cursor_grey4, cterm = { bold = true } },
-  StatusLineNBuffers = { myfg = colors.black, mybg = colors.blue, cterm = { bold = true } },
+  StatusLineGitBranch = { myfg = colors.white, mybg = colors.cursor_grey4, cterm = { bold = true } },
+  StatusLineBufferCount = { myfg = colors.black, mybg = colors.blue, cterm = { bold = true } },
 
   WinSeparator = { mybg = colors.cursor_grey2 },
 
-  StatusNormalMode = { myfg = colors.black, mybg = colors.blue, cterm = { bold = true } },
-  StatusInsertMode = { myfg = colors.black, mybg = colors.purple, cterm = { bold = true } },
-  StatusTermMode = { myfg = colors.black, mybg = colors.yellow, cterm = { bold = true } },
-  StatusVisMode = { myfg = colors.black, mybg = colors.dark_yellow, cterm = { bold = true } },
-  StatusVlMode = { myfg = colors.black, mybg = colors.dark_yellow, cterm = { bold = true } },
-  StatusSelMode = { myfg = colors.black, mybg = colors.cyan, cterm = { bold = true } },
-  StatusCmdMode = { myfg = colors.black, mybg = colors.red, cterm = { bold = true } },
+  StatusLineModeNormal = { myfg = colors.black, mybg = colors.blue, cterm = { bold = true } },
+  StatusLineModeInsert = { myfg = colors.black, mybg = colors.purple, cterm = { bold = true } },
+  StatusLineModeTerminal = { myfg = colors.black, mybg = colors.yellow, cterm = { bold = true } },
+  StatusLineModeVisual = { myfg = colors.black, mybg = colors.dark_yellow, cterm = { bold = true } },
+  StatusLineModeSelect = { myfg = colors.black, mybg = colors.cyan, cterm = { bold = true } },
+  StatusLineModeCommand = { myfg = colors.black, mybg = colors.red, cterm = { bold = true } },
 
   ---- plugin
-  -- nvim-tree
-  NvimTreeCursorLine = { mybg = colors.menu_grey },
-  NvimTreeRootFolder = { myfg = colors.yellow, cterm = { bold = true } },
-  NvimTreeNormalFloat = { link = "clear" },
-
-  -- coc
-  CocPumSearch = { myfg = colors.yellow },
-  CocTreeSelected = { mybg = colors.menu_grey },
-  CocMenuSel = { link = "PmenuSel" },
-  CocPum = { link = "Pmenu" },
-  CocVirtualText = { link = "Comment" },
-  CocInlayHint = { link = "LspInlayHint" },
-  CocInlayHintType = { link = "LspInlayHint" },
-  CocInlayHintParameter = { link = "LspInlayHint" },
-  CocExplorerNormalFloat = { link = "clear" },
-  CocExplorerNormalFloatBorder = { link = "clear" },
-  CocErrorHighlight = { link = "clear" },
-  CocWarningHighlight = { link = "clear" },
-  CocInfoHighlight = { link = "clear" },
-  CocHintHighlight = { link = "clear" },
-
-  -- fzf-lua
-  FzfLuaCursorLine = { mybg = colors.menu_grey },
   QuickFixLine = { mybg = colors.menu_grey },
 
   -- mini
@@ -273,9 +243,6 @@ local theme = {
   ["@markup.raw.block.markdown"] = { link = "clear" },
 
   --- 5. custom define
-  YcNameSpace = { myfg = colors.red },
-  YcCppStructure = { myfg = colors.yellow },
-  NumberBuffers = { myfg = colors.black, mybg = colors.blue, cterm = { bold = true } },
   FindMatch = { ctermfg = 235, ctermbg = 114, cterm = { bold = true } },
   MyFloatNormal = { link = "clear" },
   LazyNormal = { link = "clear" },

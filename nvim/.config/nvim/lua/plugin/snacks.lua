@@ -27,7 +27,7 @@ local open_term = function(dir)
           snacks.terminal.toggle(nil, {
             cwd = dir,
           })
-        end, { buffer = win.buf, nowait = true })
+        end, { buf = win.buf, nowait = true })
       end,
       border = "rounded",
       position = "float",
@@ -43,45 +43,38 @@ local open_term = function(dir)
   end, 0)
 end
 
-vim.keymap.set("n", keys.toggle_term, function()
-  open_term()
-end)
+---@param action table<string, function>
+local set_lsp_pickers = function(action)
+  action.references = function()
+    require("snacks").picker.lsp_references {
+      include_current = true,
+      auto_confirm = false,
+      actions = { confirm = confirm },
+    }
+  end
 
-vim.keymap.set("n", keys.open_cur_dir_term, function()
-  local dir = vim.fn.fnamemodify(vim.fn.expand "%:~:.", ":h")
-  open_term(dir)
-end)
+  action.definition = function()
+    require("snacks").picker.lsp_definitions {
+      include_current = true,
+      actions = { confirm = confirm },
+    }
+  end
 
-local lsp_action = YcVim.lsp.action
-lsp_action.references = function()
-  require("snacks").picker.lsp_references {
-    include_current = true,
-    auto_confirm = false,
-    actions = { confirm = confirm },
-  }
-end
+  action.impl = function()
+    require("snacks").picker.lsp_implementations {
+      auto_confirm = false,
+      include_current = true,
+      actions = { confirm = confirm },
+    }
+  end
 
-lsp_action.definition = function()
-  require("snacks").picker.lsp_definitions {
-    include_current = true,
-    actions = { confirm = confirm },
-  }
-end
-
-lsp_action.impl = function()
-  require("snacks").picker.lsp_implementations {
-    auto_confirm = false,
-    include_current = true,
-    actions = { confirm = confirm },
-  }
-end
-
-lsp_action.type = function()
-  require("snacks").picker.lsp_type_definitions {
-    auto_confirm = false,
-    include_current = true,
-    actions = { confirm = confirm },
-  }
+  action.type = function()
+    require("snacks").picker.lsp_type_definitions {
+      auto_confirm = false,
+      include_current = true,
+      actions = { confirm = confirm },
+    }
+  end
 end
 
 ---@param find YcVim.Finder
@@ -103,25 +96,41 @@ local grep = function(find)
   require("snacks").picker.grep(opt)
 end
 
----@type YcVim.SetupOpt
-local setup = {}
+local init = function()
+  set_lsp_pickers(YcVim.lsp.action)
 
-setup.user_cmds = {
-  { "Rg", YcVim.rg.run(grep, grep), { nargs = "*", bang = true } },
-  {
-    "SnacksShowHistory",
-    ":lua Snacks.notifier.show_history()<cr>",
-    {},
-  },
-}
-
-YcVim.setup(setup)
+  YcVim.setup {
+    user_cmds = {
+      { "Rg", YcVim.rg.run(grep, grep), { nargs = "*", bang = true } },
+      {
+        "SnacksShowHistory",
+        function()
+          require("snacks").notifier.show_history()
+        end,
+        {},
+      },
+    },
+  }
+end
 
 return {
   "folke/snacks.nvim",
   priority = 1000,
   lazy = false,
+  init = init,
   keys = {
+    {
+      keys.toggle_term,
+      function()
+        open_term()
+      end,
+    },
+    {
+      keys.open_cur_dir_term,
+      function()
+        open_term(vim.fn.fnamemodify(vim.fn.expand "%:~:.", ":h"))
+      end,
+    },
     { keys.pick_open, "<cmd>lua Snacks.picker()<cr>" },
     { keys.pick_resume, "<cmd>lua Snacks.picker.resume()<cr>" },
     {

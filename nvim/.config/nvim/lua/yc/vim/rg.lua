@@ -45,79 +45,68 @@ local filetypes = {
   ["c"] = { "c", "cpp" },
 }
 
----@param wanted_word string
----@return boolean
----@return integer
-function Finder:have(wanted_word)
-  for index, word in ipairs(self.words) do
-    if word == wanted_word then
-      return true, index
+---@param raw string
+---@return { word: string, start: integer, stop: integer }[]
+local tokenize = function(raw)
+  local tokens = {}
+  local pos = 1
+  while true do
+    local s, e = raw:find("%S+", pos)
+    if not s then
+      break
     end
+    table.insert(tokens, { word = raw:sub(s, e), start = s, stop = e })
+    pos = e + 1
   end
-  return false, 0
+  return tokens
 end
 
 function Finder:parse()
-  ---@type table<string, fun(index: integer)>
-  local handlers = {
-    ["-t"] = function(index)
-      -- 最后一个提前退出
-      if index == #self.words then
-        return
-      end
-
-      -- -t 后面的那个元素
-      local filetype = self.words[index + 1] -- go cpp c lua or else
-
-      local fts = filetypes[filetype]
-      if fts == nil then
-        table.insert(self.fts, filetype)
-      else
-        for _, ft in ipairs(fts) do
-          table.insert(self.fts, ft)
-        end
-      end
-
-      -- 后面再适配-t go 中间出现很多个空格的情况
-      local match = string.match(self.query, "-t%s+" .. filetype)
-      self.query = string.gsub(self.query, match, "")
-      self.query = string.gsub(self.query, "%s+$", "") --删除最后面的空字符
-    end,
-    ["--"] = function(index)
-      -- 最后一个提前退出
-      if index == #self.words then
-        return
-      end
-
-      self.filepath = self.words[index + 1]
-
-      self.query = string.gsub(self.query, "%-%-", "") -- TODO 如何避免删错了
-      self.query = string.gsub(self.query, self.words[index + 1], "")
-      self.query = string.gsub(self.query, "%s+$", "") --删除最后面的空字符
-    end,
-    ["-i"] = function(_)
+  local raw = self.query
+  local tokens = tokenize(raw)
+  local removed = {} ---@type table<integer, boolean>
+  local i = 1
+  while i <= #tokens do
+    local word = tokens[i].word
+    local nxt = tokens[i + 1] and tokens[i + 1].word
+    if word == "-t" and nxt then
+      vim.list_extend(self.fts, filetypes[nxt] or { nxt })
+      removed[i] = true
+      removed[i + 1] = true
+      i = i + 1
+    elseif word == "--" and nxt then
+      self.filepath = nxt
+      removed[i] = true
+      removed[i + 1] = true
+      i = i + 1
+    elseif word == "-i" then
       self.islive = true
-
-      self.query = string.gsub(self.query, "%-i", "") -- TODO 如何避免删错了
-      self.query = string.gsub(self.query, "%s+$", "") --删除最后面的空字符
-    end,
-    ["-nolimit"] = function()
+      removed[i] = true
+    elseif word == "-nolimit" then
       self.limit = math.huge
       vim.notify "grep `text` -nolimit"
-
-      self.query = string.gsub(self.query, "%-nolimit", "") -- TODO 如何避免删错了
-      self.query = string.gsub(self.query, "%s+$", "") --删除最后面的空字符
-    end,
-  }
-
-  for word, handler in pairs(handlers) do
-    local exist, index = self:have(word)
-    if exist then
-      handler(index)
+      removed[i] = true
     end
+    i = i + 1
   end
 
-  if not self.query or self.query == "" then
+  -- remove option tokens together with their trailing whitespace, keep the query's own spacing intact
+  local parts = {}
+  local pos = 1
+  for idx, token in ipairs(tokens) do
+    if removed[idx] then
+      local e = token.stop
+      while e < #raw and raw:sub(e + 1, e + 1):match "%s" do
+        e = e + 1
+      end
+      table.insert(parts, raw:sub(pos, token.start - 1))
+      pos = e + 1
+    end
+  end
+  table.insert(parts, raw:sub(pos))
+  self.query = table.concat(parts):gsub("^%s+", ""):gsub("%s+$", "")
+
+  if self.query == "" then
     self.islive = true
   end
 end

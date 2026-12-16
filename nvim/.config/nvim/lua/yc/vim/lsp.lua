@@ -37,6 +37,12 @@ local keymaps = {
   },
 }
 
+---@param _ vim.Diagnostic?
+---@param bufnr integer
+local open_diagnostic_float = function(_, bufnr)
+  vim.diagnostic.open_float { bufnr = bufnr, scope = "cursor", focus = false }
+end
+
 ---@return YcVim.Lsp.Keymaps
 local default_lsp_keymap = function()
   return {
@@ -50,12 +56,12 @@ local default_lsp_keymap = function()
     [keys.lsp_range_format] = { function() end, "x" },
     [keys.lsp_err_goto_prev] = {
       function()
-        vim.diagnostic.jump { count = -1, float = true }
+        vim.diagnostic.jump { count = -1, on_jump = open_diagnostic_float }
       end,
     },
     [keys.lsp_err_goto_next] = {
       function()
-        vim.diagnostic.jump { count = 1, float = true }
+        vim.diagnostic.jump { count = 1, on_jump = open_diagnostic_float }
       end,
     },
     [keys.lsp_signature_help] = {
@@ -84,12 +90,6 @@ lsp.capabilities = function()
     capabilities = blink.get_lsp_capabilities(capabilities)
   end
 
-  ---@module 'cmp_nvim_lsp'
-  local cmp_nvim_lsp = package.loaded["cmp_nvim_lsp"]
-  if cmp_nvim_lsp then
-    capabilities = require("cmp_nvim_lsp").default_capabilities()
-  end
-
   return capabilities
 end
 
@@ -103,10 +103,6 @@ lsp.action = {
     vim.lsp.buf.format { async = false }
     vim.cmd "silent write"
   end,
-  plugin_format = function()
-    require("conform").format { bufnr = 0 }
-    vim.cmd "silent write"
-  end,
 }
 
 ---@param bufnr integer
@@ -117,7 +113,7 @@ lsp.buf_map = function(bufnr, lsp_keymap)
   ---@cast lsp_keymap YcVim.Lsp.Keymaps
 
   local buf_map = function(mode, key, action)
-    vim.keymap.set(mode, key, action, { noremap = true, buffer = bufnr, silent = true })
+    vim.keymap.set(mode, key, action, { noremap = true, buf = bufnr, silent = true })
   end
 
   for key, action in pairs(lsp_keymap) do
@@ -127,8 +123,6 @@ lsp.buf_map = function(bufnr, lsp_keymap)
       buf_map(mode, key, action[1])
     end
   end
-
-  vim.api.nvim_set_option_value("omnifunc", "v:lua.vim.lsp.omnifunc", { buf = bufnr })
 end
 
 vim.lsp.log.set_level "OFF"
@@ -154,7 +148,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
     lsp.buf_map(bufnr, keymaps[client.name])
 
     local buf_map = function(mode, key, action)
-      vim.keymap.set(mode, key, action, { noremap = true, buffer = bufnr, silent = true })
+      vim.keymap.set(mode, key, action, { noremap = true, buf = bufnr, silent = true })
     end
 
     if vim.tbl_contains({ "clangd", "ccls", "jsonls", "jdtls", "ruff", "clice" }, client.name) == true then
@@ -180,15 +174,18 @@ vim.api.nvim_create_autocmd("LspAttach", {
   end,
 })
 
-vim.keymap.del("n", "grr")
-vim.keymap.set("n", "grt", function() end, {}) -- ^_^
-vim.keymap.del("n", "grt")
-vim.keymap.del("n", "gri")
-vim.keymap.del("n", "gra")
-vim.keymap.del("x", "gra")
-vim.keymap.del("n", "grn")
-vim.keymap.del("n", "grx")
-vim.keymap.del("n", "]d")
-vim.keymap.del("n", "[d")
+for _, map in ipairs {
+  { "n", "grr" },
+  { "n", "grt" },
+  { "n", "gri" },
+  { "n", "gra" },
+  { "x", "gra" },
+  { "n", "grn" },
+  { "n", "grx" },
+  { "n", "]d" },
+  { "n", "[d" },
+} do
+  pcall(vim.keymap.del, map[1], map[2])
+end
 
 return lsp
