@@ -39,6 +39,10 @@ if vim.fn.executable "protols" == 1 then
   servers.protols = {}
 end
 
+if vim.fn.executable "bash-language-server" == 1 then
+  servers.bashls = {}
+end
+
 --- @brief: json
 if vim.fn.executable "vscode-json-language-server" == 1 then
   servers.jsonls = {}
