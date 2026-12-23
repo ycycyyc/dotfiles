@@ -8,12 +8,6 @@ return {
       end,
     },
     {
-      "<leader>xc",
-      function()
-        require("substitute.exchange").cancel()
-      end,
-    },
-    {
       "X",
       function()
         require("substitute.exchange").visual()
@@ -21,10 +15,5 @@ return {
       mode = "x",
     },
   },
-  opts = {
-    exchange = {
-      motion = false,
-      use_esc_to_cancel = false,
-    },
-  },
+  opts = {},
 }

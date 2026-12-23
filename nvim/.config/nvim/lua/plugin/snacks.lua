@@ -173,7 +173,7 @@ return {
           actions = {
             confirm = function(_, item)
               vim.schedule(function()
-                YcVim.git.commit_diff(item.commit)
+                YcVim.git.diff_open(item.commit)
               end)
             end,
           },

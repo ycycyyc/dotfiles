@@ -65,13 +65,12 @@ local keys = {
   git_reset_chunk = "<leader>hu",
   git_preview_hunk = "<leader>hp",
   git_blame = "<leader>hl",
-  git_diff = "<leader>hd",
   git_diff_open = "<leader>ho",
-  git_diff_file = "<leader>hf",
+  git_file_history = "<leader>hf",
 }
 
-keys.buf_map = function(mode, key, action)
-  vim.keymap.set(mode, key, action, { noremap = true, buf = 0, silent = true })
+keys.buf_map = function(mode, key, action, buf)
+  vim.keymap.set(mode, key, action, { noremap = true, buf = buf or 0, silent = true })
 end
 
 return keys
