@@ -31,7 +31,12 @@ map("n", "[t", "<cmd>tabprevious<cr>")
 map({ "n", "x" }, "H", "^")
 map({ "n", "x" }, "L", "$")
 
-map("n", "<BackSpace>", "<cmd>noh<cr>")
+map("n", "<BackSpace>", function()
+  vim.cmd.noh()
+  if vim.fn.has "nvim-0.13" == 1 then
+    vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace "nvim.multicursor", 0, -1)
+  end
+end)
 
 map("x", "<", "<gv")
 map("x", ">", ">gv")
