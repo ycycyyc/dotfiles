@@ -170,6 +170,16 @@ return {
       keys.git_logs,
       function()
         require("snacks").picker.git_log {
+          preview = function(ctx)
+            -- 使用 git show --stat 展示提交信息和修改的文件列表
+            Snacks.picker.preview.cmd({
+              "git",
+              "show",
+              "--stat",
+              "--pretty=fuller", -- 如果觉得太长可以改成 "--pretty=medium"
+              ctx.item.commit,
+            }, ctx, { ft = "git" })
+          end,
           actions = {
             confirm = function(_, item)
               vim.schedule(function()
