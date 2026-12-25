@@ -105,7 +105,7 @@ util.toggle_mouse = function(enable)
   local on = function()
     vim.opt.mouse = "nv"
     mouseEnable = true
-    vim.notify("set mouse=nv", "info", {
+    vim.notify("set mouse=nv", vim.log.levels.INFO, {
       id = "toggle_mouse",
       title = "mouse mode",
     })
@@ -114,7 +114,7 @@ util.toggle_mouse = function(enable)
   local off = function()
     vim.opt.mouse = ""
     mouseEnable = false
-    vim.notify("set mouse=", "info", {
+    vim.notify("set mouse=", vim.log.levels.INFO, {
       id = "toggle_mouse",
       title = "mouse mode",
     })

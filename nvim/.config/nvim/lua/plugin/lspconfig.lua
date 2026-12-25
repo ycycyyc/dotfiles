@@ -74,30 +74,12 @@ elseif vim.fn.executable "clangd" == 1 then
 end
 
 --- @brief: lua
-if vim.env.LUA_LS_PREFER_EMMYLUA and vim.fn.executable "emmylua_ls" == 1 then
-  servers.emmylua_ls = {
-    settings = {
-      Lua = {
-        runtime = { version = "LuaJIT" },
-        workspace = {
-          checkThirdParty = false,
-          library = { vim.env.VIMRUNTIME, vim.env.VIMRUNTIME .. "/lua" },
-        },
-      },
-    },
-  }
-elseif vim.fn.executable "lua-language-server" == 1 then
-  servers.lua_ls = {
-    settings = {
-      Lua = {
-        runtime = { version = "LuaJIT" },
-        workspace = {
-          checkThirdParty = false,
-          library = { vim.env.VIMRUNTIME, vim.env.VIMRUNTIME .. "/lua" },
-        },
-      },
-    },
-  }
+--- prefer emmylua_ls when $LUA_LS_PREFER_EMMYLUA is set or lua-language-server is unavailable
+local has_emmylua = vim.fn.executable "emmylua_ls" == 1
+local has_luals = vim.fn.executable "lua-language-server" == 1
+if has_emmylua or has_luals then
+  local lua_server = has_emmylua and (vim.env.LUA_LS_PREFER_EMMYLUA or not has_luals) and "emmylua_ls" or "lua_ls"
+  servers[lua_server] = {}
 end
 
 if vim.fn.executable "stylua" == 1 then

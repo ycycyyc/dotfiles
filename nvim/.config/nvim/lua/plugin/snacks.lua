@@ -172,7 +172,8 @@ return {
         require("snacks").picker.git_log {
           preview = function(ctx)
             -- 使用 git show --stat 展示提交信息和修改的文件列表
-            Snacks.picker.preview.cmd({
+            local snacks = require("snacks")
+            snacks.picker.preview.cmd({
               "git",
               "show",
               "--stat",

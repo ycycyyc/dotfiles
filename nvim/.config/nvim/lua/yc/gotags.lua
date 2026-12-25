@@ -57,7 +57,6 @@ end
 
 local common_tags = { "json", "yaml", "xml", "form", "db", "validate", "mapstructure" }
 
----@type YcVim.SetupOpt
 YcVim.setup {
   user_cmds = {
     {
