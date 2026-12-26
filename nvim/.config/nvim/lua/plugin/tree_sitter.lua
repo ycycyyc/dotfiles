@@ -5,7 +5,7 @@ end
 
 local init = function()
   -- main分支, 需要手动开启
-  vim.api.nvim_create_autocmd({ "Filetype" }, {
+  vim.api.nvim_create_autocmd("FileType", {
     callback = function(event)
       -- make sure nvim-treesitter is loaded
       local ok, nvim_treesitter = pcall(require, "nvim-treesitter")
@@ -17,12 +17,11 @@ local init = function()
 
       local parsers = require "nvim-treesitter.parsers"
 
-      if not parsers[event.match] or not nvim_treesitter.install then
+      -- parsers is keyed by language, not filetype (e.g. sh -> bash)
+      local lang = vim.treesitter.language.get_lang(event.match)
+      if not lang or not parsers[lang] or not nvim_treesitter.install then
         return
       end
-
-      local ft = vim.bo[event.buf].ft
-      local lang = vim.treesitter.language.get_lang(ft)
 
       local installed_langs = nvim_treesitter.get_installed()
       if vim.tbl_contains(installed_langs, lang) == true then
