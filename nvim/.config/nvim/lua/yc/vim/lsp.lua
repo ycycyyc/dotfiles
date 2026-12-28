@@ -3,83 +3,112 @@ local lsp = {}
 
 local keys = YcVim.keys
 
----@alias YcVim.Lsp.Action [function|string, string?]
----@alias YcVim.Lsp.Keymaps table<string, YcVim.Lsp.Action|boolean>
-
-local v_range_format = function()
-  local pos = YcVim.util.get_visual_selection()
-
-  local startl = math.min(pos[1], pos[2])
-  local endl = math.max(pos[1], pos[2])
-
-  vim.lsp.buf.format {
-    range = {
-      ["start"] = { startl - 1, 0 },
-      ["end"] = { endl - 1, 0 },
-    },
-  }
-
-  YcVim.util.feedkey("<esc>", "n")
-end
-
----@type table<string, YcVim.Lsp.Keymaps>
-local keymaps = {
-  jdtls = {
-    [keys.lsp_range_format] = { v_range_format, "x" },
-  },
-  clangd = {
-    [keys.lsp_range_format] = { v_range_format, "x" },
-    [keys.switch_source_header] = { ":LspClangdSwitchSourceHeader<cr>" },
-  },
-  ccls = {
-    [keys.lsp_range_format] = { v_range_format, "x" },
-    [keys.switch_source_header] = { ":LspCclsSwitchSourceHeader<cr>" },
-  },
-}
-
 ---@param _ vim.Diagnostic?
 ---@param bufnr integer
 local open_diagnostic_float = function(_, bufnr)
   vim.diagnostic.open_float { bufnr = bufnr, scope = "cursor", focus = false }
 end
 
----@return YcVim.Lsp.Keymaps
-local default_lsp_keymap = function()
-  return {
-    [keys.lsp_goto_definition] = { lsp.action.definition },
-    [keys.lsp_goto_references] = { lsp.action.references },
-    [keys.lsp_impl] = { lsp.action.impl },
-    [keys.lsp_code_action] = { lsp.action.code_action },
-    [keys.lsp_goto_declaration] = { vim.lsp.buf.declaration },
-    [keys.lsp_goto_type_definition] = { lsp.action.type },
-    [keys.lsp_rename] = { vim.lsp.buf.rename },
-    [keys.lsp_range_format] = { function() end, "x" },
-    [keys.lsp_err_goto_prev] = {
-      function()
-        vim.diagnostic.jump { count = -1, on_jump = open_diagnostic_float }
-      end,
-    },
-    [keys.lsp_err_goto_next] = {
-      function()
-        vim.diagnostic.jump { count = 1, on_jump = open_diagnostic_float }
-      end,
-    },
-    [keys.lsp_signature_help] = {
-      function()
-        YcVim.cmp.hide()
-        vim.lsp.buf.signature_help()
-      end,
-      "i",
-    },
-    [keys.lsp_toggle_inlay_hint] = {
-      function()
-        if vim.lsp.inlay_hint then
-          vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled {})
+---@alias YcVim.Lsp.Keymap [string, function|string|nil, string|string[]|nil]
+
+---@type YcVim.Lsp.Keymap[]
+lsp.default_keymaps = {
+  { keys.lsp_goto_declaration, vim.lsp.buf.declaration },
+  { keys.lsp_rename, vim.lsp.buf.rename },
+  {
+    keys.lsp_err_goto_prev,
+    function()
+      vim.diagnostic.jump { count = -1, on_jump = open_diagnostic_float }
+    end,
+  },
+  {
+    keys.lsp_err_goto_next,
+    function()
+      vim.diagnostic.jump { count = 1, on_jump = open_diagnostic_float }
+    end,
+  },
+  { keys.lsp_code_action, vim.lsp.buf.code_action },
+  {
+    keys.lsp_signature_help,
+    function()
+      YcVim.cmp.hide()
+      vim.lsp.buf.signature_help()
+    end,
+    "i",
+  },
+  {
+    keys.lsp_toggle_inlay_hint,
+    function()
+      if vim.lsp.inlay_hint then
+        vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled {})
+      end
+    end,
+  },
+}
+
+---@type YcVim.Lsp.Keymap[]
+lsp.plugin_keymaps = {}
+
+---@param bufnr integer
+---@param ls_keymaps? YcVim.Lsp.Keymap[] per-client keymaps, highest priority
+lsp.buf_map = function(bufnr, ls_keymaps)
+  -- highest priority first; a nil action shadows lower layers
+  local layers = vim.list_extend({}, ls_keymaps or {})
+  vim.list_extend(layers, YcVim.lsp.plugin_keymaps)
+  vim.list_extend(layers, YcVim.lsp.default_keymaps)
+
+  local seen = {}
+  for _, km in ipairs(layers) do
+    local action, modes = km[2], type(km[3]) == "table" and km[3] or { km[3] or "n" }
+    for _, mode in ipairs(modes) do
+      local id = mode .. "\0" .. km[1]
+      if not seen[id] then
+        seen[id] = true
+        if action ~= nil then
+          vim.keymap.set(mode, km[1], action, { buf = bufnr, silent = true })
         end
-      end,
+      end
+    end
+  end
+end
+
+local v_range_format = function()
+  local pos = YcVim.util.get_visual_selection()
+
+  local startl = math.min(pos[1], pos[2])
+  local endl = math.max(pos[1], pos[2])
+  local end_line = vim.api.nvim_buf_get_lines(0, endl - 1, endl, true)[1] or ""
+
+  vim.lsp.buf.format {
+    async = false,
+    range = {
+      ["start"] = { startl, 0 },
+      ["end"] = { endl, #end_line },
     },
   }
+
+  YcVim.util.feedkey("<esc>", "n")
 end
+
+local format = function()
+  vim.lsp.buf.format { async = false }
+  vim.cmd "silent write"
+end
+
+---@type table<string, YcVim.Lsp.Keymap[]>
+local keymaps = {
+  gopls = { { keys.lsp_format, format } },
+  stylua = { { keys.lsp_format, format } },
+  jdtls = { { keys.lsp_format, v_range_format, "x" } },
+  clangd = {
+    { keys.switch_source_header, ":LspClangdSwitchSourceHeader<cr>" },
+    { keys.lsp_format, v_range_format, "x" },
+  },
+  ccls = {
+    { keys.switch_source_header, ":LspCclsSwitchSourceHeader<cr>" },
+    { keys.lsp_format, v_range_format, "x" },
+  },
+}
 
 ---@return lsp.ClientCapabilities
 lsp.capabilities = function()
@@ -91,38 +120,6 @@ lsp.capabilities = function()
   end
 
   return capabilities
-end
-
-lsp.action = {
-  definition = vim.lsp.buf.definition,
-  references = vim.lsp.buf.references,
-  impl = vim.lsp.buf.implementation,
-  code_action = vim.lsp.buf.code_action,
-  type = vim.lsp.buf.type_definition,
-  format = function()
-    vim.lsp.buf.format { async = false }
-    vim.cmd "silent write"
-  end,
-}
-
----@param bufnr integer
----@param lsp_keymap YcVim.Lsp.Keymaps?
-lsp.buf_map = function(bufnr, lsp_keymap)
-  lsp_keymap = vim.tbl_deep_extend("force", default_lsp_keymap(), lsp_keymap or {})
-
-  ---@cast lsp_keymap YcVim.Lsp.Keymaps
-
-  local buf_map = function(mode, key, action)
-    vim.keymap.set(mode, key, action, { noremap = true, buf = bufnr, silent = true })
-  end
-
-  for key, action in pairs(lsp_keymap) do
-    ---@cast action YcVim.Lsp.Action
-    if action ~= false then
-      local mode = action[2] or "n"
-      buf_map(mode, key, action[1])
-    end
-  end
 end
 
 vim.lsp.log.set_level "OFF"
@@ -147,14 +144,8 @@ vim.api.nvim_create_autocmd("LspAttach", {
 
     lsp.buf_map(bufnr, keymaps[client.name])
 
-    local buf_map = function(mode, key, action)
-      vim.keymap.set(mode, key, action, { noremap = true, buf = bufnr, silent = true })
-    end
-
-    if vim.tbl_contains({ "clangd", "ccls", "jsonls", "jdtls", "ruff", "clice" }, client.name) == true then
-      vim.api.nvim_buf_create_user_command(bufnr, "Format", lsp.action.format, { desc = "format file" })
-    elseif vim.tbl_contains({ "gopls", "stylua" }, client.name) then
-      buf_map("n", keys.lsp_format, lsp.action.format)
+    if vim.tbl_contains({ "clangd", "ccls", "jsonls", "jdtls", "ruff", "clice" }, client.name) then
+      vim.api.nvim_buf_create_user_command(bufnr, "Format", format, { desc = "format file" })
     end
 
     -- disable Hover in favor of 'Pyright'

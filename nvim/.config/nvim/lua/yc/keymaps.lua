@@ -1,6 +1,6 @@
 local keys = YcVim.keys
 vim.g.mapleader = " "
-vim.g.maplocalleader = "<space>"
+vim.g.maplocalleader = " "
 
 local map = function(mode, action, cb, opts)
   opts = opts or { noremap = true }
@@ -41,8 +41,13 @@ end)
 map("x", "<", "<gv")
 map("x", ">", ">gv")
 
-map("n", "<c-d>", "10j")
-map("n", "<c-u>", "10k")
+map("n", "<c-d>", function()
+  vim.cmd("normal! " .. (vim.v.count1 * 10) .. "j")
+end)
+
+map("n", "<c-u>", function()
+  vim.cmd("normal! " .. (vim.v.count1 * 10) .. "k")
+end)
 
 map("i", "<c-a>", "<esc>I")
 

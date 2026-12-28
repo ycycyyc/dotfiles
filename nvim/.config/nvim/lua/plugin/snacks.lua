@@ -43,39 +43,48 @@ local open_term = function(dir)
   end, 0)
 end
 
----@param action table<string, function>
-local set_lsp_pickers = function(action)
-  action.references = function()
-    require("snacks").picker.lsp_references {
-      include_current = true,
-      auto_confirm = false,
-      actions = { confirm = confirm },
-    }
-  end
+YcVim.lsp.plugin_keymaps = {
+  {
+    keys.lsp_goto_references,
+    function()
+      require("snacks").picker.lsp_references {
+        include_current = true,
+        auto_confirm = false,
+        actions = { confirm = confirm },
+      }
+    end,
+  },
+  {
+    keys.lsp_goto_definition,
+    function()
+      require("snacks").picker.lsp_definitions {
+        include_current = true,
+        actions = { confirm = confirm },
+      }
+    end,
+  },
+  {
+    keys.lsp_impl,
+    function()
+      require("snacks").picker.lsp_implementations {
+        auto_confirm = false,
+        include_current = true,
+        actions = { confirm = confirm },
+      }
+    end,
+  },
 
-  action.definition = function()
-    require("snacks").picker.lsp_definitions {
-      include_current = true,
-      actions = { confirm = confirm },
-    }
-  end
-
-  action.impl = function()
-    require("snacks").picker.lsp_implementations {
-      auto_confirm = false,
-      include_current = true,
-      actions = { confirm = confirm },
-    }
-  end
-
-  action.type = function()
-    require("snacks").picker.lsp_type_definitions {
-      auto_confirm = false,
-      include_current = true,
-      actions = { confirm = confirm },
-    }
-  end
-end
+  {
+    keys.lsp_goto_type_definition,
+    function()
+      require("snacks").picker.lsp_type_definitions {
+        auto_confirm = false,
+        include_current = true,
+        actions = { confirm = confirm },
+      }
+    end,
+  },
+}
 
 ---@param find YcVim.Finder
 local grep = function(find)
@@ -97,8 +106,6 @@ local grep = function(find)
 end
 
 local init = function()
-  set_lsp_pickers(YcVim.lsp.action)
-
   YcVim.setup {
     user_cmds = {
       { "Rg", YcVim.rg.run(grep, grep), { nargs = "*", bang = true } },

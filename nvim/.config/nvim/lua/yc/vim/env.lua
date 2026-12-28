@@ -1,6 +1,5 @@
 ---@class YcVim.env
 local env = {
-  treesitter_textobj = true,
   semantic_token = true,
   winbar = true,
   inlayhint = true,

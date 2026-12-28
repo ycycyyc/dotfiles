@@ -17,7 +17,7 @@ vim.opt.hidden = true
 vim.opt.autoindent = true
 vim.opt.smartindent = true
 
-vim.opt.shortmess:append("c", "s") -- 简写
+vim.opt.shortmess:append "cs" -- 简写
 vim.opt.scrolloff = 1 -- 滚动时， 底部留俩行
 
 vim.opt.tabstop = 4

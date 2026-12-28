@@ -33,7 +33,7 @@ return {
           return "]c"
         end
         vim.schedule(function()
-          gs.next_hunk()
+          gs.nav_hunk "next" -- 原为 gs.next_hunk()
         end)
         return "<Ignore>"
       end, { expr = true })
@@ -43,7 +43,7 @@ return {
           return "[c"
         end
         vim.schedule(function()
-          gs.prev_hunk()
+          gs.nav_hunk "prev" -- 原为 gs.prev_hunk()
         end)
         return "<Ignore>"
       end, { expr = true })
