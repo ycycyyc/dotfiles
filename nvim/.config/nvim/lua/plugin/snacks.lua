@@ -136,7 +136,11 @@ return {
     {
       keys.pick_files,
       function()
-        require("snacks").picker.files { hidden = hidden }
+        local opt = { hidden = hidden }
+        if YcVim.util.has_sqlite() then
+          opt.matcher = { frecency = true, sort_empty = true }
+        end
+        require("snacks").picker.files(opt)
       end,
     },
     {
@@ -222,9 +226,6 @@ return {
       margin = { top = 1, right = 1, bottom = 1 },
     },
     picker = {
-      matcher = {
-        frecency = YcVim.util.has_sqlite(),
-      },
       toggles = {
         hidden = "Hidden[m-d]",
         ignored = "Ignored[m-g]",
