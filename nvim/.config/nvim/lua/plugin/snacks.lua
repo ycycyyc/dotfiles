@@ -172,7 +172,7 @@ return {
         require("snacks").picker.git_log {
           preview = function(ctx)
             -- 使用 git show --stat 展示提交信息和修改的文件列表
-            local snacks = require("snacks")
+            local snacks = require "snacks"
             snacks.picker.preview.cmd({
               "git",
               "show",
@@ -222,6 +222,9 @@ return {
       margin = { top = 1, right = 1, bottom = 1 },
     },
     picker = {
+      matcher = {
+        frecency = YcVim.util.has_sqlite(),
+      },
       toggles = {
         hidden = "Hidden[m-d]",
         ignored = "Ignored[m-g]",

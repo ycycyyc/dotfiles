@@ -131,4 +131,14 @@ util.toggle_mouse = function(enable)
   end
 end
 
+---@return boolean
+util.has_sqlite = function()
+  local ok, ffi = pcall(require, "ffi")
+  if not ok then
+    return false
+  end
+  local loaded = pcall(ffi.load, "sqlite3")
+  return loaded
+end
+
 return util
