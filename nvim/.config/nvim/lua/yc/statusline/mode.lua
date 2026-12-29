@@ -1,4 +1,5 @@
--- [label, highlight suffix]; looked up by full mode, then its first two chars, then its first char
+-- 模式映射表：{ 显示文本, 高亮组后缀 }
+-- 查找顺序：完整 mode 字符串 -> 前 2 个字符 -> 第 1 个字符 -> 默认 NORMAL
 -- stylua: ignore
 local MODES = {
   n        = { "NORMAL",    "Normal" },

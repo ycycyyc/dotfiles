@@ -12,7 +12,7 @@ setup.initfuncs = {
   {
     "gitsigns-blame",
     function()
-      YcVim.keys.buf_map("n", "q", function()
+      YcVim.keys.buf_map("n", { "q", "<leader>q" }, function()
         vim.cmd "q"
         vim.opt.termguicolors = false
       end)
@@ -31,9 +31,9 @@ setup.user_cmds = {
     "BufOnly",
     function()
       YcVim.util.buf_only()
-      vim.api.nvim_exec_autocmds("User", {
-        pattern = "LineRefresh",
-      })
+      vim.schedule(function()
+        vim.cmd.redrawstatus()
+      end)
     end,
     {},
   },

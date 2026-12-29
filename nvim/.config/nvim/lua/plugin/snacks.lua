@@ -37,10 +37,6 @@ local open_term = function(dir)
       wo = { winhighlight = "Normal:Normal" },
     },
   })
-
-  vim.defer_fn(function()
-    vim.api.nvim_exec_autocmds("User", { pattern = "LineRefresh" })
-  end, 0)
 end
 
 ---@param find YcVim.Finder
@@ -227,7 +223,7 @@ return {
         error = "E ",
         warn = "W ",
         info = "I ",
-        debug = "E ",
+        debug = "D ",
         trace = "T ",
       },
       margin = { top = 1, right = 1, bottom = 1 },

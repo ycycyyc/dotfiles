@@ -1,7 +1,9 @@
+-- 显示当前文件的 git 增删改行数（由 gitsigns 提供）
 ---@type yc.statusline.Section
 return {
   name = "git_diff",
-  events = { { "BufEnter" }, { "User", pattern = "GitSignsUpdate" } },
+  -- GitSignsUpdate 为异步事件，需设置 redraw = true 主动触发状态栏重绘
+  events = { { "BufEnter" }, { "User", pattern = "GitSignsUpdate", redraw = true } },
   update = function()
     local status = vim.b.gitsigns_status_dict or {}
     local parts = {} ---@type string[]

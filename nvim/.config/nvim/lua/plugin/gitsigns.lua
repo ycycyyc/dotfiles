@@ -6,7 +6,7 @@ return {
       YcVim.keys.git_blame,
       function()
         vim.cmd "Gitsigns blame"
-        vim.cmd "set termguicolors"
+        vim.o.termguicolors = true
       end,
     },
   },

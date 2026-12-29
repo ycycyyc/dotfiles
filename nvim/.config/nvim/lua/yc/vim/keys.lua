@@ -68,8 +68,15 @@ local keys = {
   git_file_history = "<leader>hf",
 }
 
+---@param mode string|string[]
+---@param key string|string[]
+---@param action any
+---@param buf integer?
 keys.buf_map = function(mode, key, action, buf)
-  vim.keymap.set(mode, key, action, { noremap = true, buf = buf or 0, silent = true })
+  local list = type(key) == "table" and key or { key }
+  for _, k in ipairs(list) do
+    vim.keymap.set(mode, k, action, { noremap = true, buf = buf or 0, silent = true })
+  end
 end
 
 return keys
