@@ -43,49 +43,6 @@ local open_term = function(dir)
   end, 0)
 end
 
-YcVim.lsp.plugin_keymaps = {
-  {
-    keys.lsp_goto_references,
-    function()
-      require("snacks").picker.lsp_references {
-        include_current = true,
-        auto_confirm = false,
-        actions = { confirm = confirm },
-      }
-    end,
-  },
-  {
-    keys.lsp_goto_definition,
-    function()
-      require("snacks").picker.lsp_definitions {
-        include_current = true,
-        actions = { confirm = confirm },
-      }
-    end,
-  },
-  {
-    keys.lsp_impl,
-    function()
-      require("snacks").picker.lsp_implementations {
-        auto_confirm = false,
-        include_current = true,
-        actions = { confirm = confirm },
-      }
-    end,
-  },
-
-  {
-    keys.lsp_goto_type_definition,
-    function()
-      require("snacks").picker.lsp_type_definitions {
-        auto_confirm = false,
-        include_current = true,
-        actions = { confirm = confirm },
-      }
-    end,
-  },
-}
-
 ---@param find YcVim.Finder
 local grep = function(find)
   local opt = {
@@ -118,6 +75,49 @@ local init = function()
       },
     },
   }
+
+  vim.list_extend(YcVim.lsp.plugin_keymaps, {
+    {
+      keys.lsp_goto_references,
+      function()
+        require("snacks").picker.lsp_references {
+          include_current = true,
+          auto_confirm = false,
+          actions = { confirm = confirm },
+        }
+      end,
+    },
+    {
+      keys.lsp_goto_definition,
+      function()
+        require("snacks").picker.lsp_definitions {
+          include_current = true,
+          actions = { confirm = confirm },
+        }
+      end,
+    },
+    {
+      keys.lsp_goto_impl,
+      function()
+        require("snacks").picker.lsp_implementations {
+          auto_confirm = false,
+          include_current = true,
+          actions = { confirm = confirm },
+        }
+      end,
+    },
+
+    {
+      keys.lsp_goto_type_definition,
+      function()
+        require("snacks").picker.lsp_type_definitions {
+          auto_confirm = false,
+          include_current = true,
+          actions = { confirm = confirm },
+        }
+      end,
+    },
+  })
 end
 
 return {

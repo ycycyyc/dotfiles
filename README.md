@@ -77,7 +77,6 @@ source ~/dotfiles/personal/.personalrc
 
 ```bash
 export NVIM_JSON_CONF='{
-  "treesitter_textobj": true,
   "semantic_token": true,
   "winbar": true,
   "inlayhint": true,

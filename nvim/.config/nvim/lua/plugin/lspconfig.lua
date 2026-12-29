@@ -57,7 +57,7 @@ end
 
 ---@type integer | string
 local clangd_cpu_cores = math.max(1, math.floor(vim.uv.available_parallelism() / 2))
-if vim.env.CLANGD_CPU_CORES then
+if vim.env.CLANGD_CPU_CORES and vim.env.CLANGD_CPU_CORES ~= "" then
   clangd_cpu_cores = vim.env.CLANGD_CPU_CORES
 end
 

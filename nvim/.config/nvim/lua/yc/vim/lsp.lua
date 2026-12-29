@@ -9,10 +9,18 @@ local open_diagnostic_float = function(_, bufnr)
   vim.diagnostic.open_float { bufnr = bufnr, scope = "cursor", focus = false }
 end
 
+--- [key, action, mode]
 ---@alias YcVim.Lsp.Keymap [string, function|string|nil, string|string[]|nil]
 
 ---@type YcVim.Lsp.Keymap[]
 lsp.default_keymaps = {
+
+  -- 默认keybinding, 可以被其他插件或者自定义的客户端修改
+  { keys.lsp_goto_definition, vim.lsp.buf.definition },
+  { keys.lsp_goto_references, vim.lsp.buf.references },
+  { keys.lsp_goto_impl, vim.lsp.buf.implementation },
+  { keys.lsp_goto_type_definition, vim.lsp.buf.type_definition },
+
   { keys.lsp_goto_declaration, vim.lsp.buf.declaration },
   { keys.lsp_rename, vim.lsp.buf.rename },
   {
@@ -52,21 +60,35 @@ lsp.plugin_keymaps = {}
 ---@param bufnr integer
 ---@param ls_keymaps? YcVim.Lsp.Keymap[] per-client keymaps, highest priority
 lsp.buf_map = function(bufnr, ls_keymaps)
-  -- highest priority first; a nil action shadows lower layers
-  local layers = vim.list_extend({}, ls_keymaps or {})
-  vim.list_extend(layers, YcVim.lsp.plugin_keymaps)
-  vim.list_extend(layers, YcVim.lsp.default_keymaps)
+  ---@type YcVim.Lsp.Keymap[]
+  local keymaps = vim.list_extend({}, ls_keymaps or {})
 
-  local seen = {}
-  for _, km in ipairs(layers) do
-    local action, modes = km[2], type(km[3]) == "table" and km[3] or { km[3] or "n" }
+  vim.list_extend(keymaps, YcVim.lsp.plugin_keymaps)
+  vim.list_extend(keymaps, YcVim.lsp.default_keymaps)
+
+  local seen = {} ---@type table<string, boolean>
+  for _, keymap in ipairs(keymaps) do
+    local key = keymap[1]
+    local action = keymap[2]
+    local raw_modes = keymap[3]
+
+    local modes ---@type string[]
+
+    if type(raw_modes) == "table" then
+      modes = raw_modes
+    else
+      modes = { raw_modes or "n" }
+    end
+
     for _, mode in ipairs(modes) do
-      local id = mode .. "\0" .. km[1]
+      local id = mode .. "\0" .. key
       if not seen[id] then
         seen[id] = true
-        if action ~= nil then
-          vim.keymap.set(mode, km[1], action, { buf = bufnr, silent = true })
+        if action then
+          vim.keymap.set(mode, key, action, { buf = bufnr, silent = true })
         end
+      else
+        vim.notify("has seen: " .. vim.inspect(id))
       end
     end
   end
@@ -107,6 +129,9 @@ local keymaps = {
   ccls = {
     { keys.switch_source_header, ":LspCclsSwitchSourceHeader<cr>" },
     { keys.lsp_format, v_range_format, "x" },
+  },
+  clice = {
+    { keys.switch_source_header, ":LspCliceSwitchSourceHeader<cr>" },
   },
 }
 
