@@ -87,8 +87,6 @@ lsp.buf_map = function(bufnr, ls_keymaps)
         if action then
           vim.keymap.set(mode, key, action, { buf = bufnr, silent = true })
         end
-      else
-        vim.notify("has seen: " .. vim.inspect(id))
       end
     end
   end
@@ -132,6 +130,7 @@ local keymaps = {
   },
   clice = {
     { keys.switch_source_header, ":LspCliceSwitchSourceHeader<cr>" },
+    { keys.lsp_format, v_range_format, "x" },
   },
 }
 
